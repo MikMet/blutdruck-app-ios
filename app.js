@@ -11,6 +11,7 @@ const statsEl = document.getElementById('stats');
 const errorEl = document.getElementById('form-error');
 const filterEl = document.getElementById('filter');
 const timefilterEl = document.getElementById('timefilter');
+const befindenFilterEl = document.getElementById('befinden-filter');
 
 function loadEntries() {
   try {
@@ -64,12 +65,14 @@ function timeOfDay(ts) {
 function filteredEntries() {
   const f = filterEl.value;
   const t = timefilterEl.value;
+  const b = befindenFilterEl.value;
   return loadEntries()
     .sort((a, b) => b.ts - a.ts)
     .filter((e) => {
       if (f === '__sonstiges__' && !(e.situation && !PRESETS.includes(e.situation))) return false;
       if (f !== 'alle' && f !== '__sonstiges__' && e.situation !== f) return false;
       if (t !== 'alle' && timeOfDay(e.ts) !== t) return false;
+      if (b !== 'alle' && e.befinden !== b) return false;
       return true;
     });
 }
@@ -104,7 +107,7 @@ function renderList(entries) {
     badge.textContent = catLabel;
     const meta = document.createElement('div');
     meta.className = 'entry-meta';
-    meta.textContent = fmtDate(e.ts) + (e.situation ? ` · ${e.situation}` : '');
+    meta.textContent = fmtDate(e.ts) + (e.situation ? ` · ${e.situation}` : '') + (e.befinden ? ` · Befinden: ${e.befinden}` : '');
     main.appendChild(values);
     main.appendChild(badge);
     main.appendChild(meta);
@@ -149,6 +152,7 @@ form.addEventListener('submit', (ev) => {
   const pulse = pulseVal ? parseInt(pulseVal, 10) : null;
   const tsVal = document.getElementById('ts').value;
   const situation = document.getElementById('situation').value.trim();
+  const befinden = document.getElementById('befinden').value;
   const note = document.getElementById('note').value.trim();
 
   if (!(sys >= 50 && sys <= 300) || !(dia >= 30 && dia <= 200)) {
@@ -168,7 +172,7 @@ form.addEventListener('submit', (ev) => {
   }
 
   const entries = loadEntries();
-  entries.push({ id: Date.now(), ts: new Date(tsVal).getTime(), sys, dia, pulse, situation, note });
+  entries.push({ id: Date.now(), ts: new Date(tsVal).getTime(), sys, dia, pulse, situation, befinden, note });
   saveEntries(entries);
   form.reset();
   setNow();
@@ -177,6 +181,7 @@ form.addEventListener('submit', (ev) => {
 
 filterEl.addEventListener('change', render);
 timefilterEl.addEventListener('change', render);
+befindenFilterEl.addEventListener('change', render);
 
 document.getElementById('export-print').addEventListener('click', () => {
   window.print();
@@ -208,9 +213,9 @@ document.getElementById('clear-all').addEventListener('click', () => {
 document.getElementById('export-csv').addEventListener('click', () => {
   const entries = loadEntries().sort((a, b) => a.ts - b.ts);
   if (!entries.length) { alert('Keine Daten zum Exportieren.'); return; }
-  const rows = [['Datum', 'Systolisch', 'Diastolisch', 'Puls', 'Situation', 'Notiz']];
+  const rows = [['Datum', 'Systolisch', 'Diastolisch', 'Puls', 'Situation', 'Befinden', 'Notiz']];
   for (const e of entries) {
-    rows.push([fmtDate(e.ts), e.sys, e.dia, e.pulse ?? '', e.situation || '', `"${(e.note || '').replace(/"/g, '""')}"`]);
+    rows.push([fmtDate(e.ts), e.sys, e.dia, e.pulse ?? '', e.situation || '', e.befinden || '', `"${(e.note || '').replace(/"/g, '""')}"`]);
   }
   const csv = rows.map((r) => r.join(';')).join('\n');
   downloadBlob(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), 'blutdruck-export.csv');
@@ -303,7 +308,8 @@ function buildPageContent(rows, pageNum, totalPages) {
   c += textLine(170, y, 11, true, 'Wert');
   c += textLine(240, y, 11, true, 'Puls');
   c += textLine(290, y, 11, true, 'Kategorie');
-  c += textLine(420, y, 11, true, 'Situation');
+  c += textLine(400, y, 11, true, 'Situation');
+  c += textLine(490, y, 11, true, 'Befinden');
   y -= 8;
   c += '0.5 w 40 ' + y + ' m 555 ' + y + ' l S\n';
   y -= 14;
@@ -314,7 +320,8 @@ function buildPageContent(rows, pageNum, totalPages) {
     c += textLine(170, y, 10, false, `${e.sys}/${e.dia}`);
     c += textLine(240, y, 10, false, e.pulse ? String(e.pulse) : '-');
     c += textLine(290, y, 10, false, catLabel);
-    c += textLine(420, y, 10, false, (e.situation || '-').slice(0, 20));
+    c += textLine(400, y, 10, false, (e.situation || '-').slice(0, 14));
+    c += textLine(490, y, 10, false, e.befinden || '-');
     y -= 16;
   }
   return c;

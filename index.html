@@ -64,6 +64,14 @@
           <option value="Sport">Sport</option>
         </select>
       </label>
+      <label>Befinden
+        <select id="befinden">
+          <option value="">– keine Angabe –</option>
+          <option value="gut">gut</option>
+          <option value="geht so">geht so</option>
+          <option value="schlecht">schlecht</option>
+        </select>
+      </label>
       <label>Notiz (optional)
         <input type="text" id="note" maxlength="120" placeholder="z. B. nach dem Sport">
       </label>
@@ -91,6 +99,12 @@
         <option value="Mittag">Mittag (11–13 Uhr)</option>
         <option value="abend">Abend (14–21 Uhr)</option>
         <option value="Nacht">Nacht (22–4 Uhr)</option>
+      </select>
+      <select id="befinden-filter" aria-label="Nach Befinden filtern">
+        <option value="alle">Alle Befinden</option>
+        <option value="gut">gut</option>
+        <option value="geht so">geht so</option>
+        <option value="schlecht">schlecht</option>
       </select>
     </div>
     <ul id="entries" class="entries"></ul>
