@@ -2,7 +2,7 @@
 
 const STORAGE_KEY = 'blutdruck-eintraege-v1';
 const APP_VERSION = '1.2.0';
-const PRESETS = ['Ruhe', 'Normale Arbeit', 'Schwere Arbeit', 'Stress', 'Sport'];
+const PRESETS = ['Ruhe', 'Geistige Arbeit', 'Körperliche Arbeit', 'Stress', 'Sport'];
 
 const form = document.getElementById('bp-form');
 const entriesEl = document.getElementById('entries');
