@@ -2,6 +2,7 @@
   "name": "Blutdruck-Tagebuch",
   "short_name": "Blutdruck",
   "description": "Blutdruckwerte lokal erfassen und als PDF exportieren",
+  "version": "1.2.0",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f5f7",

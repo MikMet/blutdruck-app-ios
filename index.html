@@ -16,10 +16,28 @@
   <img src="logo.png" alt="Logo" class="logo">
   <h1>Blutdruck-Tagebuch</h1>
   <p class="subtitle">Alle Daten bleiben lokal auf diesem Gerät.</p>
+  <nav class="menu no-print">
+    <details class="dropdown">
+      <summary>Export ▾</summary>
+      <div class="dropdown-content">
+        <button id="export-print" type="button">🖨️ Drucken</button>
+        <button id="export-pdf" type="button">📄 Als PDF exportieren</button>
+        <button id="export-csv" type="button">📊 Als CSV exportieren</button>
+      </div>
+    </details>
+    <details class="dropdown">
+      <summary>Info ▾</summary>
+      <div class="dropdown-content info">
+        <p><strong>Blutdruck-Tagebuch</strong></p>
+        <p>Version <span id="app-version"></span></p>
+        <p>© Michael Metzger</p>
+      </div>
+    </details>
+  </nav>
 </header>
 
 <main>
-  <section class="card">
+  <section class="card no-print">
     <h2>Neuen Wert erfassen</h2>
     <form id="bp-form">
       <div class="grid">
@@ -57,7 +75,7 @@
   <section class="card">
     <h2>Verlauf</h2>
     <div class="stats" id="stats"></div>
-    <div class="controls">
+    <div class="controls no-print">
       <select id="filter" aria-label="Nach Situation filtern">
         <option value="alle">Alle Situationen</option>
         <option value="Ruhe">Ruhe</option>
@@ -67,17 +85,20 @@
         <option value="Sport">Sport</option>
         <option value="__sonstiges__">Sonstiges / Freitext</option>
       </select>
+      <select id="timefilter" aria-label="Nach Tageszeit filtern">
+        <option value="alle">Alle Tageszeiten</option>
+        <option value="früh">Früh (5–10 Uhr)</option>
+        <option value="Mittag">Mittag (11–13 Uhr)</option>
+        <option value="abend">Abend (14–21 Uhr)</option>
+        <option value="Nacht">Nacht (22–4 Uhr)</option>
+      </select>
       <div class="view-toggle">
-        <button id="view-list" type="button" class="active">Liste</button>
-        <button id="view-table" type="button">Tabelle</button>
+        <button id="view-list" type="button">Liste</button>
+        <button id="view-table" type="button" class="active">Tabelle</button>
       </div>
     </div>
-    <div class="export-row">
-      <button id="export-pdf" type="button">📄 Als PDF exportieren</button>
-      <button id="export-csv" type="button">📊 Als CSV exportieren</button>
-    </div>
-    <ul id="entries" class="entries"></ul>
-    <table id="entries-table" hidden>
+    <ul id="entries" class="entries" hidden></ul>
+    <table id="entries-table">
       <thead>
         <tr><th>Datum</th><th>Wert</th><th>Puls</th><th>Kategorie</th><th>Situation</th><th>Notiz</th><th></th></tr>
       </thead>
@@ -86,14 +107,14 @@
     <p id="empty" class="empty">Noch keine Einträge vorhanden.</p>
   </section>
 
-  <section class="card danger">
+  <section class="card danger no-print">
     <h2>Daten löschen</h2>
     <p>Alle lokal gespeicherten Werte unwiderruflich entfernen.</p>
     <button id="clear-all" type="button" class="danger-btn">Alle Daten löschen</button>
   </section>
 </main>
 
-<footer>
+<footer class="no-print">
   <p>Blutdruck-Tagebuch · Daten werden nur in diesem Browser gespeichert</p>
 </footer>
 

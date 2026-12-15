@@ -1,6 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'blutdruck-eintraege-v1';
+const APP_VERSION = '1.2.0';
 const PRESETS = ['Ruhe', 'Normale Arbeit', 'Schwere Arbeit', 'Stress', 'Sport'];
 
 const form = document.getElementById('bp-form');
@@ -11,6 +12,7 @@ const emptyEl = document.getElementById('empty');
 const statsEl = document.getElementById('stats');
 const errorEl = document.getElementById('form-error');
 const filterEl = document.getElementById('filter');
+const timefilterEl = document.getElementById('timefilter');
 const viewListBtn = document.getElementById('view-list');
 const viewTableBtn = document.getElementById('view-table');
 
@@ -55,12 +57,25 @@ function fmtDateShort(ts) {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+function timeOfDay(ts) {
+  const h = new Date(ts).getHours();
+  if (h >= 5 && h < 11) return 'früh';
+  if (h >= 11 && h < 14) return 'Mittag';
+  if (h >= 14 && h < 22) return 'abend';
+  return 'Nacht';
+}
+
 function filteredEntries() {
   const f = filterEl.value;
-  const entries = loadEntries().sort((a, b) => b.ts - a.ts);
-  if (f === 'alle') return entries;
-  if (f === '__sonstiges__') return entries.filter((e) => e.situation && !PRESETS.includes(e.situation));
-  return entries.filter((e) => e.situation === f);
+  const t = timefilterEl.value;
+  return loadEntries()
+    .sort((a, b) => b.ts - a.ts)
+    .filter((e) => {
+      if (f === '__sonstiges__' && !(e.situation && !PRESETS.includes(e.situation))) return false;
+      if (f !== 'alle' && f !== '__sonstiges__' && e.situation !== f) return false;
+      if (t !== 'alle' && timeOfDay(e.ts) !== t) return false;
+      return true;
+    });
 }
 
 function makeDeleteButton(id) {
@@ -199,6 +214,16 @@ form.addEventListener('submit', (ev) => {
 });
 
 filterEl.addEventListener('change', render);
+timefilterEl.addEventListener('change', render);
+
+document.getElementById('export-print').addEventListener('click', () => {
+  window.print();
+});
+
+document.querySelectorAll('.dropdown button').forEach((btn) => {
+  btn.addEventListener('click', () => btn.closest('details').removeAttribute('open'));
+});
+document.getElementById('app-version').textContent = APP_VERSION;
 
 viewListBtn.addEventListener('click', () => {
   tableEl.hidden = true;

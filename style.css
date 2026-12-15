@@ -53,7 +53,63 @@ input {
   border-radius: 8px;
   font-size: 1rem;
 }
-input:focus { outline: 2px solid #c0392b; border-color: #c0392b; }
+input, select {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+  color: #1c1e21;
+}
+input:focus, select:focus { outline: 2px solid #c0392b; border-color: #c0392b; }
+
+.menu {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.7rem;
+}
+.dropdown { position: relative; }
+.dropdown summary {
+  list-style: none;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.dropdown summary::-webkit-details-marker { display: none; }
+.dropdown[open] summary { background: rgba(0, 0, 0, 0.45); }
+.dropdown-content {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  padding: 0.5rem;
+  min-width: 200px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.dropdown-content button {
+  width: 100%;
+  text-align: left;
+  background: #f4f5f7;
+  padding: 0.55rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.dropdown-content button:hover { background: #e8e9eb; }
+.dropdown-content.info { padding: 0.7rem 0.9rem; font-size: 0.85rem; color: #333; }
+.dropdown-content.info p { margin: 0.15rem 0; }
 
 button {
   font-size: 1rem;
@@ -173,5 +229,19 @@ footer { text-align: center; font-size: 0.75rem; color: #999; padding: 1rem; }
   vertical-align: middle;
 }
 #entries-table th { font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.03em; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  header { background: #fff; color: #000; padding: 0 0 0.5rem; }
+  .logo { display: none; }
+  main { padding: 0; }
+  .card { box-shadow: none; padding: 0; }
+  #entries { display: none !important; }
+  #entries-table { display: table !important; width: 100%; font-size: 0.75rem; }
+  #entries-table th, #entries-table td { border-bottom: 1px solid #999; padding: 0.3rem 0.3rem; }
+  .delete-btn { display: none; }
+  .badge { border: 1px solid #666; background: #fff !important; color: #000 !important; }
+}
 #entries-table td .badge { margin-left: 0; }
 #entries-table .delete-btn { font-size: 1rem; padding: 0.2rem 0.4rem; }
