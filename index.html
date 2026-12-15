@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c0392b">
+<title>Blutdruck-Tagebuch</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🩺 Blutdruck-Tagebuch</h1>
+  <p class="subtitle">Alle Daten bleiben lokal auf diesem Gerät.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Neuen Wert erfassen</h2>
+    <form id="bp-form">
+      <div class="grid">
+        <label>Systolisch (oberer Wert)
+          <input type="number" id="sys" min="50" max="300" inputmode="numeric" required placeholder="z. B. 120">
+        </label>
+        <label>Diastolisch (unterer Wert)
+          <input type="number" id="dia" min="30" max="200" inputmode="numeric" required placeholder="z. B. 80">
+        </label>
+        <label>Puls (optional)
+          <input type="number" id="pulse" min="30" max="220" inputmode="numeric" placeholder="z. B. 70">
+        </label>
+        <label>Zeitpunkt
+          <input type="datetime-local" id="ts" required>
+        </label>
+      </div>
+      <label>Notiz (optional)
+        <input type="text" id="note" maxlength="120" placeholder="z. B. nach dem Sport">
+      </label>
+      <button type="submit" class="primary">Speichern</button>
+      <p id="form-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Verlauf</h2>
+    <div class="stats" id="stats"></div>
+    <div class="export-row">
+      <button id="export-pdf" type="button">📄 Als PDF exportieren</button>
+      <button id="export-csv" type="button">📊 Als CSV exportieren</button>
+    </div>
+    <ul id="entries" class="entries"></ul>
+    <p id="empty" class="empty">Noch keine Einträge vorhanden.</p>
+  </section>
+
+  <section class="card danger">
+    <h2>Daten löschen</h2>
+    <p>Alle lokal gespeicherten Werte unwiderruflich entfernen.</p>
+    <button id="clear-all" type="button" class="danger-btn">Alle Daten löschen</button>
+  </section>
+</main>
+
+<footer>
+  <p>Blutdruck-Tagebuch · Daten werden nur in diesem Browser gespeichert</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
