@@ -37,14 +37,14 @@
         </label>
       </div>
       <label>Situation
-        <input type="text" id="situation" list="situations" maxlength="40" placeholder="z. B. Ruhe, Sport …">
-        <datalist id="situations">
-          <option value="Ruhe"></option>
-          <option value="Normale Arbeit"></option>
-          <option value="Schwere Arbeit"></option>
-          <option value="Stress"></option>
-          <option value="Sport"></option>
-        </datalist>
+        <select id="situation">
+          <option value="">– keine Angabe –</option>
+          <option value="Ruhe">Ruhe</option>
+          <option value="Normale Arbeit">Normale Arbeit</option>
+          <option value="Schwere Arbeit">Schwere Arbeit</option>
+          <option value="Stress">Stress</option>
+          <option value="Sport">Sport</option>
+        </select>
       </label>
       <label>Notiz (optional)
         <input type="text" id="note" maxlength="120" placeholder="z. B. nach dem Sport">
