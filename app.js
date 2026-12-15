@@ -6,15 +6,11 @@ const PRESETS = ['Ruhe', 'Normale Arbeit', 'Schwere Arbeit', 'Stress', 'Sport'];
 
 const form = document.getElementById('bp-form');
 const entriesEl = document.getElementById('entries');
-const tbodyEl = document.getElementById('entries-tbody');
-const tableEl = document.getElementById('entries-table');
 const emptyEl = document.getElementById('empty');
 const statsEl = document.getElementById('stats');
 const errorEl = document.getElementById('form-error');
 const filterEl = document.getElementById('filter');
 const timefilterEl = document.getElementById('timefilter');
-const viewListBtn = document.getElementById('view-list');
-const viewTableBtn = document.getElementById('view-table');
 
 function loadEntries() {
   try {
@@ -124,44 +120,10 @@ function renderList(entries) {
   }
 }
 
-function renderTable(entries) {
-  tbodyEl.innerHTML = '';
-  for (const e of entries) {
-    const tr = document.createElement('tr');
-    const [catLabel, catClass] = category(e.sys, e.dia);
-    const cells = [
-      fmtDate(e.ts),
-      `${e.sys}/${e.dia}`,
-      e.pulse ? String(e.pulse) : '–',
-      null,
-      e.situation || '–',
-      e.note || '',
-    ];
-    cells.forEach((text, i) => {
-      const td = document.createElement('td');
-      if (i === 3) {
-        const badge = document.createElement('span');
-        badge.className = `badge ${catClass}`;
-        badge.textContent = catLabel;
-        td.appendChild(badge);
-      } else {
-        td.textContent = text;
-      }
-      tr.appendChild(td);
-    });
-    const tdDel = document.createElement('td');
-    tdDel.appendChild(makeDeleteButton(e.id));
-    tr.appendChild(tdDel);
-    tbodyEl.appendChild(tr);
-  }
-}
-
 function render() {
   const entries = filteredEntries();
-  const isTable = !tableEl.hidden;
   emptyEl.hidden = entries.length > 0;
   renderList(entries);
-  renderTable(entries);
   renderStats(loadEntries());
 }
 
@@ -235,19 +197,6 @@ document.querySelectorAll('#menu-panel button').forEach((btn) => {
   });
 });
 document.getElementById('app-version').textContent = APP_VERSION;
-
-viewListBtn.addEventListener('click', () => {
-  tableEl.hidden = true;
-  entriesEl.hidden = false;
-  viewListBtn.classList.add('active');
-  viewTableBtn.classList.remove('active');
-});
-viewTableBtn.addEventListener('click', () => {
-  tableEl.hidden = false;
-  entriesEl.hidden = true;
-  viewTableBtn.classList.add('active');
-  viewListBtn.classList.remove('active');
-});
 
 document.getElementById('clear-all').addEventListener('click', () => {
   if (confirm('Wirklich ALLE gespeicherten Blutdruckwerte löschen? Das kann nicht rückgängig gemacht werden.')) {

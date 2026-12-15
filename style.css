@@ -159,13 +159,13 @@ button:active { transform: scale(0.98); }
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.6rem 0.2rem;
+  padding: 0.45rem 0.2rem;
   border-bottom: 1px solid #eee;
 }
 .entry-main { flex: 1; }
-.entry-values { font-weight: 700; font-size: 1.05rem; }
-.entry-meta { font-size: 0.8rem; color: #666; }
-.entry-note { font-size: 0.8rem; color: #444; font-style: italic; }
+.entry-values { font-weight: 700; font-size: 0.95rem; }
+.entry-meta { font-size: 0.72rem; color: #666; }
+.entry-note { font-size: 0.72rem; color: #444; font-style: italic; }
 .badge {
   display: inline-block;
   font-size: 0.7rem;
@@ -213,30 +213,6 @@ footer { text-align: center; font-size: 0.75rem; color: #999; padding: 1rem; }
   font-size: 0.95rem;
   background: #fff;
 }
-.view-toggle { display: flex; }
-.view-toggle button {
-  border-radius: 0;
-  background: #e0e0e0;
-  padding: 0.55rem 0.9rem;
-  font-size: 0.9rem;
-}
-.view-toggle button:first-child { border-radius: 8px 0 0 8px; }
-.view-toggle button:last-child { border-radius: 0 8px 8px 0; }
-.view-toggle button.active { background: #1c1e21; color: #fff; font-weight: 700; }
-
-#entries-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-#entries-table th, #entries-table td {
-  text-align: left;
-  padding: 0.45rem 0.4rem;
-  border-bottom: 1px solid #eee;
-  vertical-align: middle;
-}
-#entries-table th { font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.03em; }
-
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
@@ -244,11 +220,7 @@ footer { text-align: center; font-size: 0.75rem; color: #999; padding: 1rem; }
   .logo { display: none; }
   main { padding: 0; }
   .card { box-shadow: none; padding: 0; }
-  #entries { display: none !important; }
-  #entries-table { display: table !important; width: 100%; font-size: 0.75rem; }
-  #entries-table th, #entries-table td { border-bottom: 1px solid #999; padding: 0.3rem 0.3rem; }
+  .entries li { border-bottom: 1px solid #999; }
   .delete-btn { display: none; }
   .badge { border: 1px solid #666; background: #fff !important; color: #000 !important; }
 }
-#entries-table td .badge { margin-left: 0; }
-#entries-table .delete-btn { font-size: 1rem; padding: 0.2rem 0.4rem; }
