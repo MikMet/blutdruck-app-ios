@@ -327,6 +327,110 @@ function buildPageContent(rows, pageNum, totalPages) {
   return c;
 }
 
+/* --- Grafische Ausgabe (Canvas-Liniendiagramm) --- */
+
+const chartCard = document.getElementById('chart-card');
+const chartCanvas = document.getElementById('chart-canvas');
+const chartPeriod = document.getElementById('chart-period');
+const chartEmpty = document.getElementById('chart-empty');
+
+document.getElementById('menu-chart').addEventListener('click', () => {
+  chartCard.hidden = false;
+  chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  drawChart();
+});
+document.getElementById('chart-close').addEventListener('click', () => {
+  chartCard.hidden = true;
+});
+chartPeriod.addEventListener('change', drawChart);
+window.addEventListener('resize', () => { if (!chartCard.hidden) drawChart(); });
+
+function drawChart() {
+  const days = chartPeriod.value;
+  let entries = loadEntries().sort((a, b) => a.ts - b.ts);
+  if (days !== 'alle') {
+    const cutoff = Date.now() - parseInt(days, 10) * 86400000;
+    entries = entries.filter((e) => e.ts >= cutoff);
+  }
+  chartEmpty.hidden = entries.length > 0;
+  chartCanvas.style.display = entries.length ? 'block' : 'none';
+  if (!entries.length) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = Math.max(chartCanvas.clientWidth || 280, 240);
+  const cssH = 260;
+  chartCanvas.width = cssW * dpr;
+  chartCanvas.height = cssH * dpr;
+  chartCanvas.style.height = cssH + 'px';
+  const ctx = chartCanvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const L = 36, R = 8, T = 8, B = 22;
+  const plotW = cssW - L - R, plotH = cssH - T - B;
+
+  const hasPulse = entries.some((e) => e.pulse);
+  const vals = [];
+  for (const e of entries) { vals.push(e.sys, e.dia); if (e.pulse) vals.push(e.pulse); }
+  let yMin = Math.min(...vals), yMax = Math.max(...vals);
+  const pad = Math.max((yMax - yMin) * 0.15, 5);
+  yMin -= pad; yMax += pad;
+
+  let t0 = entries[0].ts, t1 = entries[entries.length - 1].ts;
+  if (t1 - t0 < 86400000) { t0 -= 43200000; t1 += 43200000; }
+
+  const x = (ts) => L + ((ts - t0) / (t1 - t0)) * plotW;
+  const y = (v) => T + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.strokeStyle = '#e0e0e0';
+  ctx.fillStyle = '#888';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const v = yMin + ((yMax - yMin) * i) / 4;
+    const yy = y(v);
+    ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + plotW, yy); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(String(Math.round(v)), L - 5, yy + 3);
+  }
+
+  const xTicks = 5;
+  ctx.textAlign = 'center';
+  for (let i = 0; i <= xTicks; i++) {
+    const ts = t0 + ((t1 - t0) * i) / xTicks;
+    const xx = x(ts);
+    ctx.fillText(fmtDateShort(ts).slice(0, 10), xx, cssH - 6);
+  }
+
+  ctx.strokeStyle = '#bbb';
+  ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + plotH); ctx.stroke();
+
+  const series = [
+    { key: 'sys', color: '#c0392b' },
+    { key: 'dia', color: '#2980b9' },
+    ...(hasPulse ? [{ key: 'pulse', color: '#27ae60' }] : []),
+  ];
+  for (const s of series) {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (const e of entries) {
+      if (!e[s.key]) continue;
+      const px = x(e.ts), py = y(e[s.key]);
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = s.color;
+    for (const e of entries) {
+      if (!e[s.key]) continue;
+      ctx.beginPath();
+      ctx.arc(x(e.ts), y(e[s.key]), 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
 /* --- Service Worker registrieren (Offline-Funktion) --- */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

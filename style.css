@@ -213,6 +213,12 @@ footer { text-align: center; font-size: 0.75rem; color: #999; padding: 1rem; }
   font-size: 0.95rem;
   background: #fff;
 }
+.chart-controls { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; }
+.chart-controls select { flex: 1; }
+.legend { display: flex; gap: 0.9rem; font-size: 0.78rem; color: #444; margin-bottom: 0.4rem; flex-wrap: wrap; }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.3rem; }
+#chart-canvas { width: 100%; display: block; }
+
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }

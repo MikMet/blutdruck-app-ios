@@ -29,6 +29,10 @@
       <button id="export-csv" type="button">📊 Als CSV exportieren</button>
     </div>
     <div class="menu-group">
+      <p class="menu-title">Ansicht</p>
+      <button id="menu-chart" type="button">📈 Graphische Ausgabe</button>
+    </div>
+    <div class="menu-group">
       <p class="menu-title">Info</p>
       <p class="info-line">Blutdruck-Tagebuch · Version <span id="app-version"></span></p>
       <p class="info-line">© Michael Metzger</p>
@@ -109,6 +113,26 @@
     </div>
     <ul id="entries" class="entries"></ul>
     <p id="empty" class="empty">Noch keine Einträge vorhanden.</p>
+  </section>
+
+  <section class="card no-print" id="chart-card" hidden>
+    <h2>Grafische Ausgabe</h2>
+    <div class="chart-controls">
+      <select id="chart-period" aria-label="Zeitraum wählen">
+        <option value="7">Letzte 7 Tage</option>
+        <option value="30" selected>Letzte 30 Tage</option>
+        <option value="90">Letzte 90 Tage</option>
+        <option value="alle">Alle</option>
+      </select>
+      <button id="chart-close" type="button">Schließen</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#c0392b"></i>Systolisch</span>
+      <span><i class="dot" style="background:#2980b9"></i>Diastolisch</span>
+      <span><i class="dot" style="background:#27ae60"></i>Puls</span>
+    </div>
+    <canvas id="chart-canvas"></canvas>
+    <p id="chart-empty" class="empty" hidden>Keine Daten im gewählten Zeitraum.</p>
   </section>
 
   <section class="card danger no-print">
