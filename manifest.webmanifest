@@ -9,10 +9,10 @@
   "lang": "de",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "logo.png",
+      "sizes": "860x742",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

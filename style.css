@@ -15,6 +15,15 @@ header {
   text-align: center;
 }
 header h1 { font-size: 1.4rem; }
+.logo {
+  height: 56px;
+  width: 56px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #fff;
+  padding: 4px;
+  margin-bottom: 0.4rem;
+}
 .subtitle { font-size: 0.85rem; opacity: 0.9; }
 
 main { max-width: 640px; margin: 0 auto; padding: 1rem; }
