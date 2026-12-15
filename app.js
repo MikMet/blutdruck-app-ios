@@ -1,12 +1,18 @@
 'use strict';
 
 const STORAGE_KEY = 'blutdruck-eintraege-v1';
+const PRESETS = ['Ruhe', 'Normale Arbeit', 'Schwere Arbeit', 'Stress', 'Sport'];
 
 const form = document.getElementById('bp-form');
 const entriesEl = document.getElementById('entries');
+const tbodyEl = document.getElementById('entries-tbody');
+const tableEl = document.getElementById('entries-table');
 const emptyEl = document.getElementById('empty');
 const statsEl = document.getElementById('stats');
 const errorEl = document.getElementById('form-error');
+const filterEl = document.getElementById('filter');
+const viewListBtn = document.getElementById('view-list');
+const viewTableBtn = document.getElementById('view-table');
 
 function loadEntries() {
   try {
@@ -43,11 +49,37 @@ function fmtDate(ts) {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())} Uhr`;
 }
 
-function render() {
-  const entries = loadEntries().sort((a, b) => b.ts - a.ts);
-  entriesEl.innerHTML = '';
-  emptyEl.hidden = entries.length > 0;
+function fmtDateShort(ts) {
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
+function filteredEntries() {
+  const f = filterEl.value;
+  const entries = loadEntries().sort((a, b) => b.ts - a.ts);
+  if (f === 'alle') return entries;
+  if (f === '__sonstiges__') return entries.filter((e) => e.situation && !PRESETS.includes(e.situation));
+  return entries.filter((e) => e.situation === f);
+}
+
+function makeDeleteButton(id) {
+  const del = document.createElement('button');
+  del.className = 'delete-btn';
+  del.type = 'button';
+  del.textContent = '🗑️';
+  del.title = 'Eintrag löschen';
+  del.addEventListener('click', () => {
+    if (confirm('Diesen Eintrag löschen?')) {
+      saveEntries(loadEntries().filter((x) => x.id !== id));
+      render();
+    }
+  });
+  return del;
+}
+
+function renderList(entries) {
+  entriesEl.innerHTML = '';
   for (const e of entries) {
     const li = document.createElement('li');
     const main = document.createElement('div');
@@ -61,7 +93,7 @@ function render() {
     badge.textContent = catLabel;
     const meta = document.createElement('div');
     meta.className = 'entry-meta';
-    meta.textContent = fmtDate(e.ts);
+    meta.textContent = fmtDate(e.ts) + (e.situation ? ` · ${e.situation}` : '');
     main.appendChild(values);
     main.appendChild(badge);
     main.appendChild(meta);
@@ -71,38 +103,64 @@ function render() {
       note.textContent = e.note;
       main.appendChild(note);
     }
-    const del = document.createElement('button');
-    del.className = 'delete-btn';
-    del.type = 'button';
-    del.textContent = '🗑️';
-    del.title = 'Eintrag löschen';
-    del.addEventListener('click', () => {
-      if (confirm('Diesen Eintrag löschen?')) {
-        saveEntries(loadEntries().filter((x) => x.id !== e.id));
-        render();
-      }
-    });
     li.appendChild(main);
-    li.appendChild(del);
+    li.appendChild(makeDeleteButton(e.id));
     entriesEl.appendChild(li);
   }
-
-  renderStats(entries);
 }
 
-function renderStats(entries) {
-  if (!entries.length) {
+function renderTable(entries) {
+  tbodyEl.innerHTML = '';
+  for (const e of entries) {
+    const tr = document.createElement('tr');
+    const [catLabel, catClass] = category(e.sys, e.dia);
+    const cells = [
+      fmtDate(e.ts),
+      `${e.sys}/${e.dia}`,
+      e.pulse ? String(e.pulse) : '–',
+      null,
+      e.situation || '–',
+      e.note || '',
+    ];
+    cells.forEach((text, i) => {
+      const td = document.createElement('td');
+      if (i === 3) {
+        const badge = document.createElement('span');
+        badge.className = `badge ${catClass}`;
+        badge.textContent = catLabel;
+        td.appendChild(badge);
+      } else {
+        td.textContent = text;
+      }
+      tr.appendChild(td);
+    });
+    const tdDel = document.createElement('td');
+    tdDel.appendChild(makeDeleteButton(e.id));
+    tr.appendChild(tdDel);
+    tbodyEl.appendChild(tr);
+  }
+}
+
+function render() {
+  const entries = filteredEntries();
+  const isTable = !tableEl.hidden;
+  emptyEl.hidden = entries.length > 0;
+  renderList(entries);
+  renderTable(entries);
+  renderStats(loadEntries());
+}
+
+function renderStats(all) {
+  if (!all.length) {
     statsEl.innerHTML = '';
     return;
   }
-  const last7 = entries.filter((e) => e.ts > Date.now() - 7 * 24 * 3600 * 1000);
+  const last7 = all.filter((e) => e.ts > Date.now() - 7 * 24 * 3600 * 1000);
   const avg = (arr, k) => Math.round(arr.reduce((s, e) => s + e[k], 0) / arr.length);
-  const avgSys = avg(last7, 'sys');
-  const avgDia = avg(last7, 'dia');
   statsEl.innerHTML = `
-    <div class="stat"><div class="value">${avgSys}</div><div class="label">Ø systolisch (7 Tage)</div></div>
-    <div class="stat"><div class="value">${avgDia}</div><div class="label">Ø diastolisch (7 Tage)</div></div>
-    <div class="stat"><div class="value">${entries.length}</div><div class="label">Einträge gesamt</div></div>`;
+    <div class="stat"><div class="value">${avg(last7, 'sys')}</div><div class="label">Ø systolisch (7 Tage)</div></div>
+    <div class="stat"><div class="value">${avg(last7, 'dia')}</div><div class="label">Ø diastolisch (7 Tage)</div></div>
+    <div class="stat"><div class="value">${all.length}</div><div class="label">Einträge gesamt</div></div>`;
 }
 
 form.addEventListener('submit', (ev) => {
@@ -113,6 +171,7 @@ form.addEventListener('submit', (ev) => {
   const pulseVal = document.getElementById('pulse').value;
   const pulse = pulseVal ? parseInt(pulseVal, 10) : null;
   const tsVal = document.getElementById('ts').value;
+  const situation = document.getElementById('situation').value.trim();
   const note = document.getElementById('note').value.trim();
 
   if (!(sys >= 50 && sys <= 300) || !(dia >= 30 && dia <= 200)) {
@@ -132,11 +191,26 @@ form.addEventListener('submit', (ev) => {
   }
 
   const entries = loadEntries();
-  entries.push({ id: Date.now(), ts: new Date(tsVal).getTime(), sys, dia, pulse, note });
+  entries.push({ id: Date.now(), ts: new Date(tsVal).getTime(), sys, dia, pulse, situation, note });
   saveEntries(entries);
   form.reset();
   setNow();
   render();
+});
+
+filterEl.addEventListener('change', render);
+
+viewListBtn.addEventListener('click', () => {
+  tableEl.hidden = true;
+  entriesEl.hidden = false;
+  viewListBtn.classList.add('active');
+  viewTableBtn.classList.remove('active');
+});
+viewTableBtn.addEventListener('click', () => {
+  tableEl.hidden = false;
+  entriesEl.hidden = true;
+  viewTableBtn.classList.add('active');
+  viewListBtn.classList.remove('active');
 });
 
 document.getElementById('clear-all').addEventListener('click', () => {
@@ -149,9 +223,9 @@ document.getElementById('clear-all').addEventListener('click', () => {
 document.getElementById('export-csv').addEventListener('click', () => {
   const entries = loadEntries().sort((a, b) => a.ts - b.ts);
   if (!entries.length) { alert('Keine Daten zum Exportieren.'); return; }
-  const rows = [['Datum', 'Systolisch', 'Diastolisch', 'Puls', 'Notiz']];
+  const rows = [['Datum', 'Systolisch', 'Diastolisch', 'Puls', 'Situation', 'Notiz']];
   for (const e of entries) {
-    rows.push([fmtDate(e.ts), e.sys, e.dia, e.pulse ?? '', `"${(e.note || '').replace(/"/g, '""')}"`]);
+    rows.push([fmtDate(e.ts), e.sys, e.dia, e.pulse ?? '', e.situation || '', `"${(e.note || '').replace(/"/g, '""')}"`]);
   }
   const csv = rows.map((r) => r.join(';')).join('\n');
   downloadBlob(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), 'blutdruck-export.csv');
@@ -241,23 +315,21 @@ function buildPageContent(rows, pageNum, totalPages) {
 
   let y = 750;
   c += textLine(40, y, 11, true, 'Datum');
-  c += textLine(160, y, 11, true, 'Systolisch');
-  c += textLine(250, y, 11, true, 'Diastolisch');
-  c += textLine(340, y, 11, true, 'Puls');
-  c += textLine(400, y, 11, true, 'Kategorie');
-  c += textLine(500, y, 11, true, 'Notiz');
+  c += textLine(170, y, 11, true, 'Wert');
+  c += textLine(240, y, 11, true, 'Puls');
+  c += textLine(290, y, 11, true, 'Kategorie');
+  c += textLine(420, y, 11, true, 'Situation');
   y -= 8;
   c += '0.5 w 40 ' + y + ' m 555 ' + y + ' l S\n';
   y -= 14;
 
   for (const e of rows) {
     const [catLabel] = category(e.sys, e.dia);
-    c += textLine(40, y, 10, false, fmtDate(e.ts));
-    c += textLine(160, y, 10, false, String(e.sys));
-    c += textLine(250, y, 10, false, String(e.dia));
-    c += textLine(340, y, 10, false, e.pulse ? String(e.pulse) : '-');
-    c += textLine(400, y, 10, false, catLabel);
-    c += textLine(500, y, 10, false, e.note || '');
+    c += textLine(40, y, 10, false, fmtDateShort(e.ts));
+    c += textLine(170, y, 10, false, `${e.sys}/${e.dia}`);
+    c += textLine(240, y, 10, false, e.pulse ? String(e.pulse) : '-');
+    c += textLine(290, y, 10, false, catLabel);
+    c += textLine(420, y, 10, false, (e.situation || '-').slice(0, 20));
     y -= 16;
   }
   return c;

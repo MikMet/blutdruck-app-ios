@@ -36,6 +36,16 @@
           <input type="datetime-local" id="ts" required>
         </label>
       </div>
+      <label>Situation
+        <input type="text" id="situation" list="situations" maxlength="40" placeholder="z. B. Ruhe, Sport …">
+        <datalist id="situations">
+          <option value="Ruhe"></option>
+          <option value="Normale Arbeit"></option>
+          <option value="Schwere Arbeit"></option>
+          <option value="Stress"></option>
+          <option value="Sport"></option>
+        </datalist>
+      </label>
       <label>Notiz (optional)
         <input type="text" id="note" maxlength="120" placeholder="z. B. nach dem Sport">
       </label>
@@ -47,11 +57,32 @@
   <section class="card">
     <h2>Verlauf</h2>
     <div class="stats" id="stats"></div>
+    <div class="controls">
+      <select id="filter" aria-label="Nach Situation filtern">
+        <option value="alle">Alle Situationen</option>
+        <option value="Ruhe">Ruhe</option>
+        <option value="Normale Arbeit">Normale Arbeit</option>
+        <option value="Schwere Arbeit">Schwere Arbeit</option>
+        <option value="Stress">Stress</option>
+        <option value="Sport">Sport</option>
+        <option value="__sonstiges__">Sonstiges / Freitext</option>
+      </select>
+      <div class="view-toggle">
+        <button id="view-list" type="button" class="active">Liste</button>
+        <button id="view-table" type="button">Tabelle</button>
+      </div>
+    </div>
     <div class="export-row">
       <button id="export-pdf" type="button">📄 Als PDF exportieren</button>
       <button id="export-csv" type="button">📊 Als CSV exportieren</button>
     </div>
     <ul id="entries" class="entries"></ul>
+    <table id="entries-table" hidden>
+      <thead>
+        <tr><th>Datum</th><th>Wert</th><th>Puls</th><th>Kategorie</th><th>Situation</th><th>Notiz</th><th></th></tr>
+      </thead>
+      <tbody id="entries-tbody"></tbody>
+    </table>
     <p id="empty" class="empty">Noch keine Einträge vorhanden.</p>
   </section>
 
