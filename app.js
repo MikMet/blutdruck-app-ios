@@ -220,8 +220,19 @@ document.getElementById('export-print').addEventListener('click', () => {
   window.print();
 });
 
-document.querySelectorAll('.dropdown button').forEach((btn) => {
-  btn.addEventListener('click', () => btn.closest('details').removeAttribute('open'));
+const burgerBtn = document.getElementById('burger');
+const menuPanel = document.getElementById('menu-panel');
+burgerBtn.addEventListener('click', () => {
+  const willOpen = menuPanel.hidden;
+  menuPanel.hidden = !willOpen;
+  burgerBtn.setAttribute('aria-expanded', String(willOpen));
+  burgerBtn.setAttribute('aria-label', willOpen ? 'Menü schließen' : 'Menü öffnen');
+});
+document.querySelectorAll('#menu-panel button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    menuPanel.hidden = true;
+    burgerBtn.setAttribute('aria-expanded', 'false');
+  });
 });
 document.getElementById('app-version').textContent = APP_VERSION;
 

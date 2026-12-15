@@ -13,26 +13,26 @@
 </head>
 <body>
 <header>
-  <img src="logo.png" alt="Logo" class="logo">
-  <h1>Blutdruck-Tagebuch</h1>
+  <div class="header-row">
+    <img src="logo.png" alt="Logo" class="logo">
+    <h1>Blutdruck-Tagebuch</h1>
+    <button id="burger" class="burger no-print" type="button" aria-label="Menü öffnen" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
   <p class="subtitle">Alle Daten bleiben lokal auf diesem Gerät.</p>
-  <nav class="menu no-print">
-    <details class="dropdown">
-      <summary>Export ▾</summary>
-      <div class="dropdown-content">
-        <button id="export-print" type="button">🖨️ Drucken</button>
-        <button id="export-pdf" type="button">📄 Als PDF exportieren</button>
-        <button id="export-csv" type="button">📊 Als CSV exportieren</button>
-      </div>
-    </details>
-    <details class="dropdown">
-      <summary>Info ▾</summary>
-      <div class="dropdown-content info">
-        <p><strong>Blutdruck-Tagebuch</strong></p>
-        <p>Version <span id="app-version"></span></p>
-        <p>© Michael Metzger</p>
-      </div>
-    </details>
+  <nav id="menu-panel" class="menu-panel no-print" hidden>
+    <div class="menu-group">
+      <p class="menu-title">Export</p>
+      <button id="export-print" type="button">🖨️ Drucken</button>
+      <button id="export-pdf" type="button">📄 Als PDF exportieren</button>
+      <button id="export-csv" type="button">📊 Als CSV exportieren</button>
+    </div>
+    <div class="menu-group">
+      <p class="menu-title">Info</p>
+      <p class="info-line">Blutdruck-Tagebuch · Version <span id="app-version"></span></p>
+      <p class="info-line">© Michael Metzger</p>
+    </div>
   </nav>
 </header>
 
