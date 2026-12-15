@@ -128,6 +128,7 @@ function render() {
   emptyEl.hidden = entries.length > 0;
   renderList(entries);
   renderStats(loadEntries());
+  drawChart();
 }
 
 function renderStats(all) {
@@ -334,14 +335,6 @@ const chartCanvas = document.getElementById('chart-canvas');
 const chartPeriod = document.getElementById('chart-period');
 const chartEmpty = document.getElementById('chart-empty');
 
-document.getElementById('menu-chart').addEventListener('click', () => {
-  chartCard.hidden = false;
-  chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  drawChart();
-});
-document.getElementById('chart-close').addEventListener('click', () => {
-  chartCard.hidden = true;
-});
 chartPeriod.addEventListener('change', drawChart);
 window.addEventListener('resize', () => { if (!chartCard.hidden) drawChart(); });
 

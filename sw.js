@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blutdruck-app-v14';
+const CACHE_NAME = 'blutdruck-app-v15';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './logo.png'];
 
 self.addEventListener('install', (event) => {
